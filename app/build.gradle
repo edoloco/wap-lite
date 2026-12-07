@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.wap'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.waplite'
+        minSdk 10       // Android 2.3.3 (Gingerbread), como el LG Optimus Pro C660
+        targetSdk 10    // se porta como una app de esa época (sin permisos en tiempo de ejecución ni cambios modernos)
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "lite." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    signingConfigs {
+        dev {
+            storeFile rootProject.file('keystore/wap-dev.jks')
+            storePassword 'wapdev123'
+            keyAlias 'wap'
+            keyPassword 'wapdev123'
+            enableV1Signing true   // Android 2.3 solo entiende la firma antigua (v1, JAR)
+            enableV2Signing true
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.dev }
+        debug { signingConfig signingConfigs.dev }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    lint {
+        checkOnly 'NewApi', 'InlinedApi'
+        abortOnError true
+        checkReleaseBuilds true
+        textReport true
+        textOutput 'stdout'
+    }
+}
