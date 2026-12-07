@@ -23,6 +23,7 @@ jobs:
           gradle --no-daemon --console=plain :app:assembleRelease :app:lintRelease 2>&1 | tee build.log
           code=${PIPESTATUS[0]}
           if [ "$code" != "0" ]; then
+            cat app/build/reports/lint-results-release.txt 2>/dev/null | head -80
             grep -nE "error:|Error:|FAILURE|What went wrong|wrong:|\.java:[0-9]+|NewApi|InlinedApi" build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
             exit $code
           fi
