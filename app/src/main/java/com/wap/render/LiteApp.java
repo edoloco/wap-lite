@@ -90,6 +90,7 @@ public final class LiteApp {
 
     // ---------- Partida
     public void start() {
+        w = null; bots = null; ren.T = new Terrain(1, 1); System.gc(); // suelta el mapa anterior antes de armar otro: en Android 2.3 no caben dos
         seed = seed * 1103515245 + 12345; Rng r = new Rng(seed ^ 0x5A5A);
         int n = 1 + rivals; Wpn[][] loads = new Wpn[n][SLOTS]; int[] team = new int[n];
         for (int k = 0; k < SLOTS; k++) loads[0][k] = Wpn.ALL[Wpn.usable(slots[k])];

@@ -120,10 +120,10 @@ public final class Terrain {
             boolean held = false; for (int k = 1; k <= 16 && !held; k++) held = y + k < H && col((y + k) * W + x);
             if (!held) m[y * W + x] = 0;
         }
-        cur++; if (stamp == null) stamp = new int[W * H];
+        cur++; if (stamp == null || stamp.length < w * h) stamp = new int[Math.max(w * h, 16384)]; // solo del tamaño de la zona: en Android 2.3 no cabe uno del mapa entero
         for (int y = ey0; y <= ey1; y++) for (int x = ex0; x <= ex1; x++) {
-            int q = y * W + x; if (!col(q) || hard(m[q]) || stamp[q] == cur) continue;
-            int sp = 0, c = 0; boolean big = false; stack[sp++] = q; stamp[q] = cur;
+            int q = y * W + x; if (!col(q) || hard(m[q]) || stamp[(y - ay) * w + x - ax] == cur) continue;
+            int sp = 0, c = 0; boolean big = false; stack[sp++] = q; stamp[(y - ay) * w + x - ax] = cur;
             while (sp > 0 && !big) {
                 int p = stack[--sp];
                 if (c >= SMALL) { big = true; break; }
@@ -132,7 +132,8 @@ public final class Terrain {
                     int o = d == 0 ? p + 1 : d == 1 ? p - 1 : d == 2 ? p + W : p - W;
                     if (o < 0 || o >= W * H || !col(o)) continue;
                     if (hard(m[o])) { big = true; break; }
-                    if (stamp[o] != cur) { stamp[o] = cur; stack[sp++] = o; }
+                    int ox = o % W - ax, oy = o / W - ay; if (ox < 0 || oy < 0 || ox >= w || oy >= h) { big = true; break; } // sale de la zona: es parte de algo grande
+                    if (stamp[oy * w + ox] != cur) { stamp[oy * w + ox] = cur; stack[sp++] = o; }
                 }
             }
             if (!big) for (int i = 0; i < c; i++) m[found[i]] = DEBRIS;
